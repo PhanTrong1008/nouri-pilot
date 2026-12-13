@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 
-# The AI service never touches PostgreSQL (docs/architecture.md): no driver, ORM or Supabase SDK.
+# The AI service never touches PostgreSQL: no driver, ORM or Supabase SDK.
 DATABASE_PACKAGES = frozenset(
     {
         "sqlalchemy",

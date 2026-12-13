@@ -15,6 +15,13 @@
       "when": 1795759507369,
       "tag": "0001_restrict_app_schema_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796880481965,
+      "tag": "0002_goals_and_body_measurements",
+      "breakpoints": true
     }
   ]
 }

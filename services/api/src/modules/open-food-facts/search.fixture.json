@@ -1,0 +1,77 @@
+{
+  "hits": [
+    {
+      "code": "6954767410494",
+      "brands": ["xx:coca", "xx:可口可乐"],
+      "product_quantity_unit": "ml",
+      "product_name": "coca-cola",
+      "product_name_en": "coca-cola",
+      "generic_name": "coca-cola",
+      "generic_name_en": "coca-cola",
+      "image_front_small_url": "https://images.openfoodfacts.org/images/products/695/476/741/0494/front_en.3.200.jpg",
+      "_score": 17.618643
+    },
+    {
+      "code": "8901764012914",
+      "brands": ["xx:The Coca-Cola Company"],
+      "product_quantity_unit": "ml",
+      "serving_quantity_unit": "ml",
+      "nutrition_data_per": "100ml",
+      "nutriments": {
+        "energy-kcal_100g": 44.0,
+        "energy-kj_100g": 184.0,
+        "fat_100g": 0.0,
+        "saturated-fat_100g": 0.0,
+        "carbohydrates_100g": 10.9,
+        "sugars_100g": 10.6,
+        "proteins_100g": 0.0,
+        "fiber_100g": 0.0,
+        "salt_100g": 0.02125,
+        "sodium_100g": 0.0085
+      },
+      "product_name": "Coca-Cola",
+      "product_name_en": "Coca-Cola",
+      "generic_name": "Cola",
+      "generic_name_en": "Cola",
+      "image_front_small_url": "https://images.openfoodfacts.org/images/products/890/176/401/2914/front_en.29.200.jpg",
+      "_score": 17.096432
+    },
+    {
+      "code": "5449000054227",
+      "brands": ["xx:Coca-Cola"],
+      "product_quantity_unit": "ml",
+      "serving_quantity_unit": "ml",
+      "nutrition_data_per": "100g",
+      "nutriments": {
+        "energy-kcal_100g": 42.0,
+        "energy-kj_100g": 180.0,
+        "fat_100g": 0.0,
+        "saturated-fat_100g": 0.0,
+        "carbohydrates_100g": 10.6,
+        "sugars_100g": 10.6,
+        "proteins_100g": 0.0,
+        "fiber_100g": 0.0,
+        "salt_100g": 0.0,
+        "sodium_100g": 0.0
+      },
+      "product_name": "Coca-Cola Original Taste",
+      "product_name_en": "Coca-Cola Original Taste",
+      "generic_name": "Coca Cola",
+      "generic_name_en": "Coca Cola",
+      "image_front_small_url": "https://images.openfoodfacts.org/images/products/544/900/005/4227/front_en.563.200.jpg",
+      "_score": 16.57083
+    }
+  ],
+  "aggregations": null,
+  "facets": {},
+  "charts": {},
+  "page": 1,
+  "page_size": 10,
+  "page_count": 125,
+  "debug": null,
+  "took": 8,
+  "timed_out": false,
+  "count": 1245,
+  "is_count_exact": true,
+  "warnings": null
+}

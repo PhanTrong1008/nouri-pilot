@@ -15,7 +15,7 @@ service token; browsers never do, so it has no CORS.
 | `MealDraft`               | Strict structured-output schema for the planned meal-parsing workflow. No endpoint uses it yet, and it carries no nutrition values.                                                                 |
 
 Not implemented yet: meal parsing, any model call, tool callbacks to the Hono API, and the per-turn
-capability tokens they carry ([ADR 0007](../../docs/adr/0007-ai-tool-callback-auth.md)).
+capability tokens they carry.
 
 ## Run and check
 
@@ -50,7 +50,7 @@ and refuses to start when:
 - An API-owned credential is set in the process environment or `./.env`: `DATABASE_URL`,
   `DATABASE_MIGRATION_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY` or `USDA_API_KEY`
   (`API_OWNED_CREDENTIALS` in `core/settings.py`). This service never touches the database or the
-  food providers; see [docs/architecture.md](../../docs/architecture.md#configuration-boundaries).
+  food providers.
   Empty values count as unset, as they do for every setting.
 
 Errors name the variables, never their values. `create_app()` and the contract export read no

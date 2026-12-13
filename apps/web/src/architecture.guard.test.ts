@@ -45,7 +45,7 @@ describe('web architecture', () => {
     expect(sources.length).toBeGreaterThan(0)
 
     const serverEnvName =
-      /\w*(?:AI_SERVICE_|DATABASE_|OPENAI_|USDA_|SUPABASE_SECRET|SERVICE_ROLE|LANGSMITH_|LANGCHAIN_)\w*/g
+      /\w*(?:AI_SERVICE_|DATABASE_|OPENAI_|USDA_|OPEN_FOOD_FACTS_|SUPABASE_SECRET|SERVICE_ROLE|LANGSMITH_|LANGCHAIN_)\w*/g
     const offenders = sources.flatMap(({ path, text }) =>
       [...text.matchAll(serverEnvName)].map(([name]) => `${path}: ${name}`),
     )
@@ -69,17 +69,25 @@ describe('web architecture', () => {
     expect(callers.filter((path) => !allowed.includes(path))).toEqual([])
   })
 
-  it('gives every route a title for the page h1', () => {
+  it('gives every route a title and renders it with PageHeader', () => {
     const exempt = [
-      'routes/__root.tsx', // the layout that renders the title; it is not a page
+      'routes/__root.tsx', // the layout around every page: it declares no title and renders no h1
     ]
     const routes = sources.filter(
       ({ path }) => path.startsWith('routes/') && !exempt.includes(path),
     )
     expect(routes.length).toBeGreaterThan(0)
 
+    // A declared title becomes the page's h1 and document title only through PageHeader, which a
+    // route renders itself or through a component that renders it, such as the day pages' header.
+    const headers = sources
+      .filter(({ path, text }) => !path.startsWith('routes/') && /<PageHeader\b/.test(text))
+      .flatMap(({ text }) => text.match(/(?<=^export function )\w+/gm) ?? [])
+    const rendersHeader = new RegExp(`<(?:${['PageHeader', ...headers].join('|')})\\b`)
     const offenders = routes
-      .filter(({ text }) => !/staticData:\s*\{[^}]*\btitle:/.test(text))
+      .filter(
+        ({ text }) => !/staticData:\s*\{[^}]*\btitle:/.test(text) || !rendersHeader.test(text),
+      )
       .map(({ path }) => path)
     expect(offenders).toEqual([])
   })

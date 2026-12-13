@@ -9,8 +9,10 @@ import {
   check,
   date,
   index,
+  integer,
   numeric,
   pgSchema,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -49,6 +51,8 @@ export const nutritionSource = app.enum(
 const kcal = (name: string) => numeric(name, { precision: 9, scale: 2, mode: 'number' })
 const grams = (name: string) => numeric(name, { precision: 9, scale: 3, mode: 'number' })
 const amount = (name: string) => numeric(name, { precision: 10, scale: 3, mode: 'number' })
+/** A body measurement or a weight goal: kg, cm or percent, at most 999.99. */
+const bodyValue = (name: string) => numeric(name, { precision: 5, scale: 2, mode: 'number' })
 
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -61,25 +65,44 @@ const timestamps = {
 }
 
 /**
- * One row per Supabase Auth identity (1:1). Hono creates it on the user's first authenticated
- * request; there is no trigger on auth.users.
+ * One row per Supabase Auth identity (1:1). Hono creates it in the transaction of the user's first
+ * write: logging a meal or a body measurement (`INSERT ... ON CONFLICT DO NOTHING`), or saving goals
+ * (an upsert). There is no trigger on auth.users, so a user who has written nothing has no row.
  */
 export const userProfiles = app
-  .table('user_profiles', {
-    id: uuid()
-      .primaryKey()
-      .references(() => authUsers.id, { onDelete: 'cascade' }),
-    displayName: text('display_name'),
-    /** IANA zone name (Hono validates it); the default zone for new meals. */
-    timezone: text().notNull().default('UTC'),
-    ...timestamps,
-  })
+  .table(
+    'user_profiles',
+    {
+      id: uuid()
+        .primaryKey()
+        .references(() => authUsers.id, { onDelete: 'cascade' }),
+      displayName: text('display_name'),
+      /** IANA zone name, reserved for profile settings and not read yet; each meal stores its own. */
+      timezone: text().notNull().default('UTC'),
+      // The user's goals, NULL when not set: whole kcal and grams per day, and a target weight.
+      // shortcut: one current set judges every day, past ones included. Goals with a
+      // start date, in their own table, would keep each day's goal.
+      energyGoalKcal: integer('energy_goal_kcal'),
+      proteinGoalG: integer('protein_goal_g'),
+      carbohydrateGoalG: integer('carbohydrate_goal_g'),
+      fatGoalG: integer('fat_goal_g'),
+      weightGoalKg: bodyValue('weight_goal_kg'),
+      ...timestamps,
+    },
+    (t) => [
+      check(
+        'user_profiles_goals_positive_check',
+        sql`${t.energyGoalKcal} > 0 AND ${t.proteinGoalG} > 0 AND ${t.carbohydrateGoalG} > 0 AND ${t.fatGoalG} > 0 AND ${t.weightGoalKg} > 0`,
+      ),
+    ],
+  )
   .enableRLS()
 
 /**
  * Provider foods (USDA, Open Food Facts) and user-owned custom foods. The columns map 1:1 onto
- * NormalizedFood in packages/nutrition: nutrients are per basis (100 g, 100 ml or 1 serving), and
- * reference_* keeps the provider's original reference quantity.
+ * NormalizedFood in packages/nutrition, all but its `category`, which search maps per request and
+ * nothing stores yet: nutrients are per basis (100 g, 100 ml or 1 serving), and reference_* keeps the
+ * provider's original reference quantity.
  */
 export const foods = app
   .table(
@@ -187,6 +210,42 @@ export const mealItems = app
       check(
         'meal_items_nutrients_non_negative_check',
         sql`${t.energyKcal} >= 0 AND ${t.proteinG} >= 0 AND ${t.carbohydrateG} >= 0 AND ${t.fatG} >= 0`,
+      ),
+    ],
+  )
+  .enableRLS()
+
+/**
+ * Body measurements on one day of the user's own calendar: one check-in per day, each value NULL
+ * when it was not measured. A value missing on a day carries forward from the latest earlier one;
+ * readers do that, the table only keeps what was measured.
+ */
+export const bodyMeasurements = app
+  .table(
+    'body_measurements',
+    {
+      userId: uuid('user_id')
+        .notNull()
+        .references(() => userProfiles.id, { onDelete: 'cascade' }),
+      measuredOn: date('measured_on', { mode: 'string' }).notNull(),
+      weightKg: bodyValue('weight_kg'),
+      heightCm: bodyValue('height_cm'),
+      bodyFatPercent: bodyValue('body_fat_percent'),
+      bustCm: bodyValue('bust_cm'),
+      waistCm: bodyValue('waist_cm'),
+      hipsCm: bodyValue('hips_cm'),
+      ...timestamps,
+    },
+    (t) => [
+      // Leads with user_id, so it also serves the cascade from user_profiles.
+      primaryKey({ name: 'body_measurements_pkey', columns: [t.userId, t.measuredOn] }),
+      check(
+        'body_measurements_values_positive_check',
+        sql`${t.weightKg} > 0 AND ${t.heightCm} > 0 AND ${t.bodyFatPercent} > 0 AND ${t.bustCm} > 0 AND ${t.waistCm} > 0 AND ${t.hipsCm} > 0`,
+      ),
+      check(
+        'body_measurements_any_value_check',
+        sql`num_nonnulls(${t.weightKg}, ${t.heightCm}, ${t.bodyFatPercent}, ${t.bustCm}, ${t.waistCm}, ${t.hipsCm}) > 0`,
       ),
     ],
   )

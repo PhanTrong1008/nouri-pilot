@@ -1,0 +1,4 @@
+/* A prettified schema error puts each problem on a line of its own; no Mantine prop keeps them. */
+.message {
+  white-space: pre-line;
+}

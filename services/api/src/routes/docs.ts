@@ -20,6 +20,14 @@ export function registerDocsRoutes(app: OpenAPIHono<AppEnv>): void {
     },
   })
 
+  // Routes behind requireUser declare `security: [{ supabaseAuth: [] }]`.
+  app.openAPIRegistry.registerComponent('securitySchemes', 'supabaseAuth', {
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'JWT',
+    description: 'A Supabase Auth access token of the signed-in user.',
+  })
+
   app.get(
     '/api/v1/docs',
     Scalar({

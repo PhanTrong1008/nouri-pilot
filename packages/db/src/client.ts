@@ -19,7 +19,10 @@ export interface DbOptions {
  * Defaults are applied here because postgres.js treats an explicit `undefined` option as a value.
  */
 export function createDb({ url, max = 10, prepare = true }: DbOptions) {
-  const client = postgres(url, { max, prepare, onnotice: () => {} })
+  // connect_timeout (seconds) bounds the TCP connect and the startup handshake. postgres.js waits 30 s
+  // by default, longer than the API's Bun idleTimeout (at least 6 s), which would drop the request
+  // before its logged 500 is sent.
+  const client = postgres(url, { max, prepare, connect_timeout: 5, onnotice: () => {} })
   return { db: drizzle({ client, schema }), close: () => client.end() }
 }
 

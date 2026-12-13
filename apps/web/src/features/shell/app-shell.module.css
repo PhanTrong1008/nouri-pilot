@@ -1,0 +1,22 @@
+/* Neither of these has a Mantine prop. */
+
+/* Hidden above the window until it has focus: the first Tab on any page reaches it. */
+.skipLink {
+  position: fixed;
+  top: var(--mantine-spacing-sm);
+  left: var(--mantine-spacing-sm);
+  z-index: calc(var(--mantine-z-index-max) + 1);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+/* Below sm the fixed 56px header covers the top of the page, so the skip link's target and
+   anything Tab reaches stop under it instead of behind it. */
+:global(html) {
+  @mixin smaller-than $mantine-breakpoint-sm {
+    scroll-padding-top: rem(64px);
+  }
+}

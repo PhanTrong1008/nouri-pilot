@@ -21,14 +21,35 @@ export const EnvSchema = z
         error: 'must be one token without commas (only services/ai takes two, during rotation)',
       }),
     AI_SERVICE_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(10_000),
+    // Public project URL. Access tokens are verified against its JWKS and its issuer
+    // `${SUPABASE_URL}/auth/v1`, so no Supabase secret is needed.
+    SUPABASE_URL: httpUrl('http://127.0.0.1:54321'),
 
-    // Integration settings: optional until the feature that uses them ships, never malformed.
+    // Optional: the API starts without it, and the meal, goal and body measurement routes then
+    // answer 500.
     DATABASE_URL: z
-      .url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// or postgresql:// URL' })
+      .url({
+        protocol: /^postgres(ql)?$/,
+        error: 'must be a postgres:// or postgresql:// URL',
+        abort: true,
+      })
+      .refine(decodesForPostgres, {
+        error: 'must percent-encode special characters (% as %25) in its user, password and host',
+      })
       .optional(),
-    // Future auth verifies Supabase JWTs against the issuer `${SUPABASE_URL}/auth/v1`.
-    SUPABASE_URL: httpUrl('http://127.0.0.1:54321').optional(),
+    // Optional food providers: each is searched only when set. With neither, food search answers
+    // configured: false and calls nothing.
     USDA_API_KEY: z.string().optional(),
+    // Open Food Facts asks every app to send a contact in its User-Agent, so it goes in a header.
+    OPEN_FOOD_FACTS_CONTACT: z
+      .string()
+      .trim()
+      .regex(/^[\x20-\x7e]{3,200}$/, {
+        error: 'must be an email address or a URL, 3 to 200 printable ASCII characters',
+      })
+      .optional(),
+    // Integration settings: optional until the feature that uses them ships, never malformed.
+    // The product API, for a barcode lookup: search uses search.openfoodfacts.org instead.
     OPEN_FOOD_FACTS_BASE_URL: httpUrl('https://world.openfoodfacts.org').optional(),
   })
   .transform((env) => ({
@@ -40,12 +61,28 @@ export const EnvSchema = z
     aiServiceToken: env.AI_SERVICE_TOKEN,
     aiServiceTimeoutMs: env.AI_SERVICE_TIMEOUT_MS,
     databaseUrl: env.DATABASE_URL,
-    supabaseUrl: env.SUPABASE_URL,
+    // The token issuer is this URL plus /auth/v1 and must match exactly, so drop a trailing slash.
+    supabaseUrl: env.SUPABASE_URL.replace(/\/+$/, ''),
     usdaApiKey: env.USDA_API_KEY,
+    openFoodFactsContact: env.OPEN_FOOD_FACTS_CONTACT,
     openFoodFactsBaseUrl: env.OPEN_FOOD_FACTS_BASE_URL,
   }))
 
 export type AppConfig = z.output<typeof EnvSchema>
+
+/**
+ * postgres.js percent-decodes these parts when it creates the pool and throws a URIError on a bare
+ * %, which would crash startup without naming DATABASE_URL.
+ */
+function decodesForPostgres(url: string): boolean {
+  try {
+    const { username, password, host } = new URL(url)
+    for (const part of [username, password, host]) decodeURIComponent(part)
+    return true
+  } catch {
+    return false
+  }
+}
 
 /**
  * Validates the environment once at startup. Empty values count as unset, so `KEY=` in .env falls

@@ -9,8 +9,14 @@ export default defineConfig({
   testDir: 'e2e/browser',
   forbidOnly: ci,
   reporter: [['list'], ['html', { open: 'never' }]],
-  // Required with several web servers: Playwright only infers baseURL from a single server.
-  use: { baseURL: 'http://localhost:3000', trace: 'retain-on-failure' },
+  use: {
+    // Required with several web servers: Playwright only infers baseURL from a single server.
+    baseURL: 'http://localhost:3000',
+    trace: 'retain-on-failure',
+    // Mantine skips its transitions under reduced motion (apps/web/src/theme.ts), so a dialog or
+    // menu is in place as soon as it opens.
+    reducedMotion: 'reduce',
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
@@ -23,9 +29,10 @@ export default defineConfig({
         PORT: '4000',
         NODE_ENV: 'test',
         WEB_URL: 'http://localhost:3000',
-        // The API needs AI settings to boot, but this smoke test never calls the AI service.
+        // The API needs AI and Supabase settings to boot, but these tests call neither service.
         AI_SERVICE_URL: 'http://127.0.0.1:8000',
         AI_SERVICE_TOKEN: randomBytes(32).toString('base64url'),
+        SUPABASE_URL: 'http://127.0.0.1:54321',
       },
       reuseExistingServer: !ci,
       gracefulShutdown,

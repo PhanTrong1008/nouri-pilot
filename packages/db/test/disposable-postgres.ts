@@ -1,11 +1,16 @@
 /**
- * Vitest global setup for the local migration check: starts a throwaway Postgres container, hands
- * its URL to the tests, and always removes it afterwards. Docker is required; this never skips.
+ * Vitest global setup for the integration suites of packages/db and, through the
+ * `@nouri-pilot/db/testing` export, services/api: starts a throwaway Supabase Postgres container,
+ * applies the committed migrations, hands its URL to the tests (`inject('databaseUrl')`), and
+ * always removes it afterwards. Docker is required; this never skips.
  */
 import { execFileSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
+import { migrate } from 'drizzle-orm/postgres-js/migrator'
 import postgres from 'postgres'
 import type { TestProject } from 'vitest/node'
+import { createDb } from '../src/client'
 
 /** The exact image Supabase CLI 3.4.0 runs, so migrations meet Supabase's roles and auth schema. */
 const POSTGRES_IMAGE = 'public.ecr.aws/supabase/postgres:17.12.0.002'
@@ -41,6 +46,7 @@ export default async function setup(project: TestProject): Promise<() => void> {
     // `postgres` is the same non-superuser BYPASSRLS owner role that Hono connects as.
     const url = `postgres://postgres:postgres@127.0.0.1:${port}/postgres`
     await waitForPostgres(url)
+    await applyMigrations(url)
     project.provide('databaseUrl', url)
   } catch (error) {
     removeContainer()
@@ -59,7 +65,7 @@ function docker(...args: string[]): string {
     // stderr explains a daemon or image problem; it is undefined when the docker binary is missing.
     const stderr = error instanceof Error && 'stderr' in error ? `${error.stderr ?? ''}`.trim() : ''
     throw new Error(
-      `The migration check needs Docker installed and running; \`docker ${args[0]}\` failed: ` +
+      `The integration tests need Docker installed and running; \`docker ${args[0]}\` failed: ` +
         (stderr || String(error)),
     )
   }
@@ -87,5 +93,17 @@ async function waitForPostgres(url: string): Promise<void> {
     } finally {
       await sql.end()
     }
+  }
+}
+
+/** The committed migrations, applied once per run as `just db-migrate` applies them. */
+async function applyMigrations(url: string): Promise<void> {
+  const { db, close } = createDb({ url, max: 1 })
+  try {
+    await migrate(db, {
+      migrationsFolder: fileURLToPath(new URL('../migrations', import.meta.url)),
+    })
+  } finally {
+    await close()
   }
 }

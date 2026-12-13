@@ -38,6 +38,7 @@ test('every route is in the OpenAPI document', async () => {
       WEB_URL: 'http://localhost:3000',
       AI_SERVICE_URL: 'http://127.0.0.1:8000',
       AI_SERVICE_TOKEN: 'fixture-service-token-0123456789abcdef',
+      SUPABASE_URL: 'http://127.0.0.1:54321',
     }),
     logger: createLogger(() => {}),
   })
@@ -78,4 +79,11 @@ test('process.env is read only in config/env.ts and server.ts', () => {
   expect(readers).toContain('server.ts') // the pattern finds the known reader
 
   expect(readers.filter((file) => !allowed.has(file))).toEqual([])
+})
+
+test('runtime code never imports the integration test harness', () => {
+  const runtime = sourceFiles.filter((file) => !file.endsWith('.test.ts'))
+  expect(runtime).toContain('server.ts') // the scan finds the entry point
+  // The harness starts Docker containers, and the API image does not even contain it.
+  expect(runtime.filter((file) => read(file).includes('@nouri-pilot/db/testing'))).toEqual([])
 })

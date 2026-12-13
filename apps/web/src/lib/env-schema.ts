@@ -15,7 +15,13 @@ export const WebEnvSchema = z.object({
     unset,
     httpUrl().transform((url) => url.replace(/\/+$/, '')),
   ),
-  // Reserved for the Supabase Auth screens; nothing reads them yet.
-  VITE_SUPABASE_URL: z.preprocess(unset, httpUrl().optional()),
+  // Supabase Auth for sign-in (lib/auth.ts). Optional: without them the sign-in page says what to
+  // set. The publishable key is made for browsers; Supabase's secret key never belongs here.
+  VITE_SUPABASE_URL: z.preprocess(
+    unset,
+    httpUrl()
+      .transform((url) => url.replace(/\/+$/, ''))
+      .optional(),
+  ),
   VITE_SUPABASE_PUBLISHABLE_KEY: z.preprocess(unset, z.string().optional()),
 })

@@ -35,7 +35,10 @@
         "useImportType": "error"
       },
       "suspicious": {
-        "noConsole": "error"
+        "noConsole": "error",
+        // @mixin is postcss-preset-mantine's at-rule (apps/web/postcss.config.cjs), compiled away
+        // before the browser sees the CSS.
+        "noUnknownAtRules": { "level": "error", "options": { "ignore": ["mixin"] } }
       }
     }
   },
@@ -48,7 +51,8 @@
   },
   "css": {
     "parser": {
-      "tailwindDirectives": true
+      // :global() and composes in the web's *.module.css files.
+      "cssModules": true
     }
   },
   "assist": {
@@ -60,13 +64,6 @@
     }
   },
   "overrides": [
-    {
-      // shadcn CLI output: vendored and regenerated, never hand-edited.
-      "includes": ["apps/web/src/components/ui/**"],
-      "linter": {
-        "enabled": false
-      }
-    },
     {
       // Command-line scripts print on purpose; logger.ts is the API's one console sink.
       "includes": ["scripts/**", "e2e/**", "services/api/src/lib/logger.ts"],

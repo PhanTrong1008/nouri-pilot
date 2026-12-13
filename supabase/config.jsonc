@@ -25,7 +25,7 @@
     // `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
     // without explicit GRANTs, matching the cloud default. Set to `false` to require explicit GRANTs
     // instead. Left unset, a fresh project falls back to `true`.
-    // NouriPilot keeps application tables in the unexposed `app` schema (see docs/architecture.md);
+    // NouriPilot keeps application tables in the unexposed `app` schema;
     // this also stops accidental `public` tables from becoming reachable through the Data API.
     // It does not cover functions: Postgres still grants EXECUTE on new functions to PUBLIC (anon
     // included), so keep functions out of `public`.

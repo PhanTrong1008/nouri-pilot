@@ -1,11 +1,17 @@
 import { HealthResponseSchema } from '@nouri-pilot/contracts'
+import type { Session } from '@supabase/auth-js'
 import { describe, expect, it, vi } from 'vitest'
-import { ApiRequestError, apiGet } from '@/lib/api-client'
+import { z } from 'zod'
+import { ApiRequestError, apiGet, apiSend } from '@/lib/api-client'
+import { getSession } from '@/lib/auth'
 
 // Mock: fetch is stubbed for the whole file, so no test touches the network. VITE_API_URL is the
 // fixture origin http://api.test, set by `test.env` in vite.config.ts.
 const fetchMock = vi.fn<typeof fetch>()
 vi.stubGlobal('fetch', fetchMock)
+
+// Mock: signed out unless a test signs someone in.
+vi.mock('@/lib/auth', () => ({ getSession: vi.fn(async () => null) }))
 
 const health = () => apiGet('/api/v1/health', HealthResponseSchema)
 
@@ -16,6 +22,18 @@ describe('apiGet', () => {
     await expect(health()).resolves.toEqual({ status: 'ok', service: 'nouri-pilot-api' })
     expect(fetchMock).toHaveBeenCalledWith('http://api.test/api/v1/health', {
       headers: { Accept: 'application/json' },
+      signal: undefined,
+    })
+  })
+
+  it('sends the access token of the signed-in user', async () => {
+    vi.mocked(getSession).mockResolvedValueOnce({ access_token: 'fixture-access-token' } as Session)
+    fetchMock.mockResolvedValueOnce(Response.json({ status: 'ok', service: 'nouri-pilot-api' }))
+
+    await health()
+
+    expect(fetchMock).toHaveBeenCalledWith('http://api.test/api/v1/health', {
+      headers: { Accept: 'application/json', Authorization: 'Bearer fixture-access-token' },
       signal: undefined,
     })
   })
@@ -68,5 +86,55 @@ describe('apiGet', () => {
     await expect(apiGet('/api/v1/health', HealthResponseSchema, controller.signal)).rejects.toBe(
       controller.signal.reason,
     )
+  })
+})
+
+describe('apiSend', () => {
+  // Any schema serves: apiSend only hands the response to it.
+  const created = z.object({ id: z.string() })
+  const input = { description: 'Rice' }
+
+  it('sends the body as JSON with the access token and returns the validated body', async () => {
+    vi.mocked(getSession).mockResolvedValueOnce({ access_token: 'fixture-access-token' } as Session)
+    fetchMock.mockResolvedValueOnce(Response.json({ id: 'meal-1' }, { status: 201 }))
+
+    await expect(apiSend('POST', '/api/v1/meals', created, input)).resolves.toEqual({
+      id: 'meal-1',
+    })
+    expect(fetchMock).toHaveBeenLastCalledWith('http://api.test/api/v1/meals', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer fixture-access-token',
+      },
+      body: JSON.stringify(input),
+      signal: undefined,
+    })
+  })
+
+  it('resolves a 204 as undefined and sends no body for DELETE', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await expect(apiSend('DELETE', '/api/v1/meals/meal-1', z.undefined())).resolves.toBeUndefined()
+    expect(fetchMock).toHaveBeenLastCalledWith('http://api.test/api/v1/meals/meal-1', {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+      signal: undefined,
+    })
+  })
+
+  it('keeps the conflict code of a 409 envelope', async () => {
+    const envelope = {
+      error: { code: 'conflict', message: 'This meal has changed.', requestId: 'req-789' },
+    }
+    fetchMock.mockResolvedValueOnce(Response.json(envelope, { status: 409 }))
+
+    const error = await apiSend('PUT', '/api/v1/meals/meal-1', created, input).catch(
+      (thrown: unknown) => thrown,
+    )
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({ code: 'conflict', status: 409, requestId: 'req-789' })
   })
 })

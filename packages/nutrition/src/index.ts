@@ -9,6 +9,11 @@ export {
   normalizeNutrition,
   type SourceNutrition,
 } from './normalize'
+export {
+  fromOpenFoodFactsSearchHit,
+  OPEN_FOOD_FACTS_SEARCH_FIELDS,
+  type OpenFoodFactsSearchHit,
+} from './open-food-facts'
 export type { FoodProvider, FoodProviderContext, FoodSearchQuery } from './provider'
 export {
   GRAMS_PER_MASS_UNIT,
@@ -20,3 +25,4 @@ export {
   type QuantityUnit,
   type VolumeUnit,
 } from './units'
+export { fromUsdaSearchHit, USDA_PER_100_G_DATA_TYPES, type UsdaSearchHit } from './usda'

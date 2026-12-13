@@ -114,7 +114,7 @@ def test_api_owned_credentials_stop_startup_by_name_never_by_value(
         lines = "".join(f"{name}={SENTINEL}\n" for name in API_OWNED_CREDENTIALS)
         (tmp_path / ".env").write_text(lines)
 
-    with pytest.raises(RuntimeError, match=r"docs/architecture\.md") as error:
+    with pytest.raises(RuntimeError, match=r"Refusing to start") as error:
         get_settings()
     message = str(error.value)
     assert [name for name in API_OWNED_CREDENTIALS if name not in message] == []

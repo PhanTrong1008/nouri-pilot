@@ -1,5 +1,6 @@
 import { type ApiErrorCode, ApiErrorSchema } from '@nouri-pilot/contracts'
 import type { z } from 'zod'
+import { getSession } from '@/lib/auth'
 import { env } from '@/lib/env'
 
 /** Codes from the API's error envelope, plus two that only the client can detect. */
@@ -29,21 +30,51 @@ export class ApiRequestError extends Error {
 }
 
 /**
- * GETs `path` from the NouriPilot API and returns the body validated by `schema`.
+ * GETs `path` from the NouriPilot API and returns the body validated by `schema`. When someone is
+ * signed in, the request carries their Supabase access token for the routes that require one.
  *
  * A caller abort (TanStack Query cancelling a stale request) is rethrown unchanged so the query
  * library recognises the cancellation; every other failure becomes an ApiRequestError.
  */
-export async function apiGet<T>(
+export function apiGet<T>(
   path: `/${string}`,
   schema: z.ZodType<T>,
   signal?: AbortSignal,
 ): Promise<T> {
+  return request(path, schema, { signal })
+}
+
+/**
+ * Sends `body` as JSON (when given) and returns the response validated by `schema`; pass
+ * `z.undefined()` for a 204. Failures become ApiRequestError, exactly as for apiGet. No signal:
+ * TanStack Query never cancels mutations.
+ */
+export function apiSend<T>(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: `/${string}`,
+  schema: z.ZodType<T>,
+  body?: unknown,
+): Promise<T> {
+  return request(path, schema, { method, body })
+}
+
+async function request<T>(
+  path: `/${string}`,
+  schema: z.ZodType<T>,
+  { method, body, signal }: { method?: string; body?: unknown; signal?: AbortSignal | undefined },
+): Promise<T> {
   let response: Response
   let text: string
   try {
+    const token = (await getSession())?.access_token
     response = await fetch(`${env.VITE_API_URL}${path}`, {
-      headers: { Accept: 'application/json' },
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal,
     })
     text = await response.text()
@@ -57,16 +88,16 @@ export async function apiGet<T>(
     })
   }
 
-  const body = parseJson(text)
+  const parsed = parseJson(text)
 
   if (!response.ok) {
-    const envelope = ApiErrorSchema.safeParse(body)
+    const envelope = ApiErrorSchema.safeParse(parsed)
     if (!envelope.success) throw invalidResponse(response)
     const { code, message, requestId } = envelope.data.error
     throw new ApiRequestError({ code, message, status: response.status, requestId })
   }
 
-  const result = schema.safeParse(body)
+  const result = schema.safeParse(parsed)
   if (!result.success) throw invalidResponse(response)
   return result.data
 }

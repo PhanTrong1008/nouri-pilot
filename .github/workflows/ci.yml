@@ -46,8 +46,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
 
-      # Starts its own disposable Supabase Postgres container and FastAPI process; fails (never skips)
-      # when Docker or uv is unavailable.
+      # The db and API suites each start a disposable Supabase Postgres container from one shared
+      # global setup (@nouri-pilot/db/testing), migrated once per suite; the API suite also starts a
+      # FastAPI process. Fails (never skips) when Docker or uv is unavailable.
       - run: bun run test:integration
 
       # The production images are deliverables too: build both from the lockfiles (nothing is pushed).

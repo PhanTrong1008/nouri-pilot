@@ -55,12 +55,12 @@ typecheck *ARGS:
 test *ARGS:
     bun run test {{ ARGS }}
 
-# Integration checks: migrations on a disposable Supabase Postgres, real API-to-AI HTTP (needs Docker + uv)
+# Integration checks: migrations and the meal, goal and body measurement routes on a disposable Supabase Postgres, real API-to-AI HTTP (needs Docker + uv)
 [group('quality')]
 test-integration:
     bun run test:integration
 
-# Playwright smoke (root e2e/browser) of the web shell against a real API process
+# Playwright (root e2e/browser) against the web app and a real API process: shell smoke tests and the demo flow
 [group('quality')]
 test-e2e:
     bun run test:e2e

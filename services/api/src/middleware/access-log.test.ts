@@ -8,6 +8,7 @@ const config = loadConfig({
   WEB_URL: 'http://localhost:3000',
   AI_SERVICE_URL: 'http://127.0.0.1:8000',
   AI_SERVICE_TOKEN: 'fixture-service-token-0123456789abcdef',
+  SUPABASE_URL: 'http://127.0.0.1:54321',
 })
 
 /** Fixture: the real app with a capturing logger, plus a parameterized route and a failing one. */

@@ -1,0 +1,22 @@
+/* The diary's columns follow the card's own width, not the viewport's, and a value never breaks
+   from its unit: no Mantine prop sets a container query or white-space. */
+.diary {
+  container-type: inline-size;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Below 36rem of card width the macro columns fold into one line under the food's name. */
+@container (width < 36rem) {
+  .macro {
+    display: none;
+  }
+}
+
+@container (width >= 36rem) {
+  .folded {
+    display: none;
+  }
+}

@@ -1,5 +1,4 @@
 /// <reference types="vitest/config" />
-import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
@@ -20,7 +19,7 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     // The router plugin must run before react() so it can split route files before JSX is compiled.
-    plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+    plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react()],
     // Without this, `vite build` still resolves '@/...' but the dev server and Vitest do not.
     resolve: { tsconfigPaths: true },
     server: { port: 3000, strictPort: true },

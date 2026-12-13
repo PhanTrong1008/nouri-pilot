@@ -16,8 +16,11 @@
   "dependencies": {
     "@hono/zod-openapi": "1.6.3",
     "@nouri-pilot/contracts": "workspace:*",
+    "@nouri-pilot/db": "workspace:*",
+    "@nouri-pilot/nutrition": "workspace:*",
     "@scalar/hono-api-reference": "0.12.26",
     "hono": "4.13.23",
+    "jose": "6.2.19",
     "openapi-fetch": "0.17.0",
     "zod": "4.6.7"
   },

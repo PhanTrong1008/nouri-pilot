@@ -111,6 +111,6 @@ def get_settings() -> Settings:
         raise RuntimeError(
             f"Refusing to start: found API-owned credentials ({', '.join(found)}). The AI service "
             "never holds database or provider credentials; remove them from its environment and "
-            ".env (see docs/architecture.md#configuration-boundaries)."
+            ".env."
         )
     return Settings()

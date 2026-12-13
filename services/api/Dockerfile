@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 # Hono API image. The build context is the REPOSITORY ROOT (bun.lock and workspace packages live there):
 #   docker build -f services/api/Dockerfile -t nouri-pilot-api:local .
-# The image holds no secrets: WEB_URL, AI_SERVICE_URL and AI_SERVICE_TOKEN are injected at runtime.
+# The image holds no secrets: WEB_URL, AI_SERVICE_URL, AI_SERVICE_TOKEN, SUPABASE_URL,
+# DATABASE_URL and the optional USDA_API_KEY and OPEN_FOOD_FACTS_CONTACT are injected at runtime.
 
 FROM oven/bun:1.4.4-slim AS build
 WORKDIR /repo
@@ -13,9 +14,14 @@ WORKDIR /repo
 COPY package.json bun.lock tsconfig.base.json ./
 COPY services/api/package.json services/api/
 COPY packages/contracts/package.json packages/contracts/
+COPY packages/db/package.json packages/db/
+COPY packages/nutrition/package.json packages/nutrition/
 RUN bun install --frozen-lockfile --production --filter @nouri-pilot/api
 
 COPY packages/contracts packages/contracts
+# Only the runtime source; migrations run from a deploy step, never from this image.
+COPY packages/db/src packages/db/src
+COPY packages/nutrition/src packages/nutrition/src
 COPY services/api services/api
 RUN bun run --cwd services/api build
 

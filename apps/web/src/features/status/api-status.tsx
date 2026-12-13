@@ -1,8 +1,17 @@
+import {
+  Badge,
+  Button,
+  Card,
+  Code,
+  DataList,
+  Group,
+  Loader,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { CircleAlert, CircleCheck, LoaderCircle, RotateCw } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CircleAlert, CircleCheck, RotateCw } from 'lucide-react'
 import { statusQueries } from '@/features/status/status.queries'
 import { ApiRequestError } from '@/lib/api-client'
 
@@ -14,44 +23,47 @@ export function ApiStatus() {
   const health = useQuery(statusQueries.health())
 
   return (
-    <Card data-testid="api-status" data-state={dataState[health.status]}>
-      <CardHeader>
-        <CardTitle>
-          <h2>System status</h2>
-        </CardTitle>
-        <CardDescription>
-          Live result of <code>GET /api/v1/health</code> on the NouriPilot API.
-        </CardDescription>
-      </CardHeader>
-      <CardContent aria-live="polite" className="grid justify-items-start gap-3">
-        {health.isPending && (
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <LoaderCircle className="size-4 motion-safe:animate-spin" />
-            Checking…
-          </p>
-        )}
-        {health.isSuccess && (
-          <>
-            <Badge>
-              <CircleCheck />
-              Connected
-            </Badge>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4">
-              <dt className="text-muted-foreground">Service</dt>
-              <dd>
-                <code>{health.data.service}</code>
-              </dd>
-            </dl>
-          </>
-        )}
-        {health.isError && (
-          <Unreachable
-            error={health.error}
-            retrying={health.isFetching}
-            onRetry={() => health.refetch()}
-          />
-        )}
-      </CardContent>
+    <Card withBorder padding="lg" data-testid="api-status" data-state={dataState[health.status]}>
+      <Stack gap="md">
+        <Stack gap={4}>
+          <Title order={2} size="h4">
+            System status
+          </Title>
+          <Text size="sm" c="gray.7">
+            Live result of <Code>GET /api/v1/health</Code> on the NouriPilot API.
+          </Text>
+        </Stack>
+        <Stack aria-live="polite" gap="sm" align="flex-start">
+          {health.isPending && (
+            <Group gap="xs" c="gray.7">
+              <Loader size={16} color="gray.7" />
+              Checking…
+            </Group>
+          )}
+          {health.isSuccess && (
+            <>
+              <Badge variant="light" color="green" leftSection={<CircleCheck size={14} />}>
+                Connected
+              </Badge>
+              <DataList>
+                <DataList.Item>
+                  <DataList.ItemLabel c="gray.7">Service</DataList.ItemLabel>
+                  <DataList.ItemValue>
+                    <Code>{health.data.service}</Code>
+                  </DataList.ItemValue>
+                </DataList.Item>
+              </DataList>
+            </>
+          )}
+          {health.isError && (
+            <Unreachable
+              error={health.error}
+              retrying={health.isFetching}
+              onRetry={() => health.refetch()}
+            />
+          )}
+        </Stack>
+      </Stack>
     </Card>
   )
 }
@@ -63,28 +75,36 @@ function Unreachable({ error, retrying, onRetry }: UnreachableProps) {
 
   return (
     <>
-      <Badge variant="destructive">
-        <CircleAlert />
+      <Badge variant="light" color="red" leftSection={<CircleAlert size={14} />}>
         Unreachable
       </Badge>
-      <p>{error.message}</p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt className="text-muted-foreground">Error code</dt>
-        <dd>
-          <code>{apiError?.code ?? error.name}</code>
-        </dd>
+      <Text>{error.message}</Text>
+      <DataList gap={4}>
+        <DataList.Item>
+          <DataList.ItemLabel c="gray.7">Error code</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <Code>{apiError?.code ?? error.name}</Code>
+          </DataList.ItemValue>
+        </DataList.Item>
         {apiError?.requestId && (
-          <>
-            <dt className="text-muted-foreground">Request ID</dt>
-            <dd>
-              <code>{apiError.requestId}</code>
-            </dd>
-          </>
+          <DataList.Item>
+            <DataList.ItemLabel c="gray.7">Request ID</DataList.ItemLabel>
+            <DataList.ItemValue>
+              <Code>{apiError.requestId}</Code>
+            </DataList.ItemValue>
+          </DataList.Item>
         )}
-      </dl>
-      {/* focusableWhenDisabled keeps keyboard focus on the button while the retry runs. */}
-      <Button variant="outline" onClick={onRetry} disabled={retrying} focusableWhenDisabled>
-        <RotateCw className={retrying ? 'motion-safe:animate-spin' : undefined} />
+      </DataList>
+      {/* data-disabled, not disabled, keeps keyboard focus on the button while the retry runs. */}
+      <Button
+        variant="default"
+        leftSection={<RotateCw size={16} />}
+        data-disabled={retrying || undefined}
+        aria-disabled={retrying || undefined}
+        onClick={() => {
+          if (!retrying) onRetry()
+        }}
+      >
         Retry
       </Button>
     </>
