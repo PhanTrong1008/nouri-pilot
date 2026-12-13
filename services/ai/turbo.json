@@ -1,0 +1,40 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "scripts/**",
+        "pyproject.toml",
+        "uv.lock",
+        ".python-version",
+        "!**/__pycache__/**"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "scripts/**",
+        ".env.example",
+        "pyproject.toml",
+        "uv.lock",
+        ".python-version",
+        "!**/__pycache__/**"
+      ]
+    },
+    "build": {
+      "inputs": [
+        "src/**",
+        "pyproject.toml",
+        "uv.lock",
+        ".python-version",
+        "README.md",
+        "!**/__pycache__/**"
+      ],
+      "outputs": ["dist/**"]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+[project]
+name = "nouri-pilot-ai"
+version = "0.1.0"
+description = "NouriPilot internal AI service (FastAPI + LangChain), called only by the Hono API."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165.0",
+    "langchain>=1.5.2",
+    "langchain-core>=1.8.5",
+    "langchain-openai>=1.8.5",
+    "langsmith>=0.16.2",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    # Imported directly (core/settings.py), so declared even though pydantic-settings requires it.
+    "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.12.19"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest]
+minversion = "9.2"
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = ["-ra"]
+strict = true
+filterwarnings = [
+    "error",
+    # langsmith calls asyncio.iscoroutinefunction (deprecated in Python 3.14) when it is imported.
+    "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:langsmith",
+]
+asyncio_mode = "auto"
+# Required: if unset, pytest-asyncio warns at startup and filterwarnings=error aborts the run.
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+files = ["src", "tests", "scripts"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RET", "PIE", "PT",
+    "ASYNC", "S", "FAST", "PERF", "RUF",
+]
+ignore = ["E501"]  # ruff format owns line length
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert with pytest and pass fixture tokens; neither is a production secret or a check.
+"tests/**" = ["S101", "S105", "S106"]

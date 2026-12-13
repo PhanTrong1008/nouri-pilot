@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.venv/
+
+# Local-only files (never published)
+CLAUDE.md
+AGENTS.md
+.claude/
+
+# Local environment (examples are committed)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Tool caches
+.turbo/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.vite/
+.vitest/
+.tanstack/
+
+# Test artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# Editors and OS
+.DS_Store
+.idea/
+*.swp

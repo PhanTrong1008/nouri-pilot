@@ -1,0 +1,15 @@
+# Secret scanning for the CI "secrets" job. Extends gitleaks' default rule set.
+# Allowlist by path or pattern with a reason; never allowlist a real secret value.
+title = "NouriPilot gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Lockfiles and generated contracts hold integrity hashes and schema text, not secrets"
+paths = [
+  '''(^|/)bun\.lock$''',
+  '''(^|/)uv\.lock$''',
+  '''^contracts/ai\.openapi\.json$''',
+  '''\.gen\.ts$''',
+]

@@ -1,0 +1,9 @@
+# Normalize line endings (backs up .editorconfig for tools that ignore it).
+* text=auto eol=lf
+
+# Generated files: collapsed in GitHub diffs and excluded from language stats.
+bun.lock linguist-generated=true
+services/ai/uv.lock linguist-generated=true
+contracts/ai.openapi.json linguist-generated=true
+**/*.gen.ts linguist-generated=true
+packages/db/migrations/meta/** linguist-generated=true

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fast local gate before pushing, installed by `just setup`. CI still runs the full `just check`.
+set -euo pipefail
+
+if command -v just >/dev/null 2>&1; then
+  just lint
+  just typecheck
+else
+  bun run lint
+  bun run typecheck
+fi

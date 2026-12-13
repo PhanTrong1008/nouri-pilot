@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Conventional Commits check, installed by `just setup` (git config core.hooksPath .githooks).
+#   <type>(<optional-scope>)!: <subject>   — subject at most 100 characters, no trailing period.
+# Portable to macOS's stock bash 3.2 (no ${var,,}).
+set -euo pipefail
+
+# First non-comment, non-blank line. grep -m stops early without a pipe, so a verbose commit (diff
+# appended) cannot trip SIGPIPE under pipefail.
+subject=$(grep -v -m 1 -e '^#' -e '^[[:space:]]*$' "$1" || true)
+
+# Messages git writes itself, matched exactly so they cannot be used to skip the checks.
+skip='^(Merge |Revert "|Reapply "|fixup! |squash! |amend! )'
+if [[ "$subject" =~ $skip ]]; then
+  exit 0
+fi
+
+types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+pattern="^(${types})(\([a-z0-9-]+\))?!?: [^ ].*[^. ]$"
+if ! [[ "$subject" =~ $pattern ]]; then
+  echo "commit-msg: expected '<type>(<scope>): <subject>' with type one of: ${types//|/, }" >&2
+  echo "  got: $subject" >&2
+  exit 1
+fi
+
+if ((${#subject} > 100)); then
+  echo "commit-msg: subject is ${#subject} characters; keep it within 100" >&2
+  exit 1
+fi
+
+# A subject has to say what changed, not just that something did.
+description=$(printf '%s' "${subject#*: }" | tr '[:upper:]' '[:lower:]')
+if [[ "$description" =~ ^(wip|misc|stuff|things|changes|update|updates|fix|fixes|tweak|tweaks)$ ]]; then
+  echo "commit-msg: '$description' is too vague; describe what changed" >&2
+  exit 1
+fi

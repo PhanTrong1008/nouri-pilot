@@ -1,0 +1,39 @@
+# Build context = repository root (services/api/Dockerfile). Keep local state and secrets out of it.
+.git
+
+# Dependencies and virtual environments are installed inside the image.
+node_modules
+**/node_modules
+.venv
+**/.venv
+
+# Local environment files hold secrets; only the committed examples may enter the context.
+.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build output and caches
+dist
+**/dist
+.turbo
+**/.turbo
+**/*.tsbuildinfo
+**/.vite
+**/.vitest
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/__pycache__
+
+# Test artifacts
+**/coverage
+**/test-results
+**/playwright-report
+**/blob-report
+
+# Supabase CLI local state
+supabase/.temp
+supabase/.branches
+
+.DS_Store

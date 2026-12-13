@@ -1,0 +1,66 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":dependencyDashboard",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "description": "Approval-gated, grouped and soaked updates. Every hold states its reason (see docs/adr).",
+  "dependencyDashboardApproval": true,
+  "minimumReleaseAge": "3 days",
+  "rangeStrategy": "pin",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "groupName": "TanStack",
+      "matchPackageNames": ["@tanstack/**"]
+    },
+    {
+      "groupName": "Vite toolchain",
+      "matchPackageNames": ["vite", "vitest", "@vitejs/**", "tailwindcss", "@tailwindcss/**"]
+    },
+    {
+      "groupName": "Hono, Zod and API docs",
+      "matchPackageNames": [
+        "hono",
+        "@hono/**",
+        "zod",
+        "@scalar/**",
+        "openapi-fetch",
+        "openapi-typescript"
+      ]
+    },
+    {
+      "groupName": "Drizzle and postgres.js",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit", "postgres"]
+    },
+    {
+      "groupName": "LangChain and OpenAI",
+      "matchManagers": ["pep621"],
+      "matchPackageNames": ["langchain", "langchain-*", "langsmith", "openai"]
+    },
+    {
+      "groupName": "GitHub Actions",
+      "matchManagers": ["github-actions"]
+    },
+    {
+      "description": "Hold: openapi-typescript needs the TypeScript 6 compiler API, removed in TypeScript 7 (ADR 0004).",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Hold: stay on stable Drizzle 0.x until 1.0 ships; postgres.js 4 is upgraded together with it (ADR 0004).",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit"],
+      "allowedVersions": "<1.0.0"
+    },
+    {
+      "description": "Hold: postgres.js 4 is only tested with Drizzle 1.x (ADR 0004).",
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "<4"
+    }
+  ]
+}

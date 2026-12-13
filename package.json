@@ -1,0 +1,45 @@
+{
+  "name": "nouri-pilot",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "setup": "bun install --frozen-lockfile && uv sync --locked --directory services/ai && bun run setup:hooks && bun run setup:env",
+    "setup:hooks": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || echo \"not a git repository: skipped hooks\"",
+    "setup:env": "bun scripts/setup-env.ts",
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@nouri-pilot/web",
+    "dev:api": "turbo run dev --filter=@nouri-pilot/api",
+    "dev:ai": "turbo run dev --filter=@nouri-pilot/ai",
+    "lint": "biome lint . && bun run --cwd services/ai lint",
+    "format": "biome check --write . && bun run --cwd services/ai format",
+    "typecheck": "tsc -p tsconfig.json && turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "playwright install chromium && playwright test",
+    "smoke": "bun --env-file=services/api/.env e2e/smoke.ts",
+    "build": "turbo run build",
+    "contracts:generate": "bun run --cwd services/ai contracts:export && bun run --cwd services/api contracts:generate",
+    "contracts:check": "bun run --cwd services/ai contracts:check && bun run --cwd services/api contracts:check",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:generate": "bun run --cwd packages/db db:generate",
+    "db:migrate": "bun run --cwd packages/db db:migrate",
+    "db:reset": "bun scripts/assert-local-db.ts && supabase db reset && bun run db:migrate",
+    "check": "biome ci . && bun run --cwd services/ai lint && bun run --cwd services/ai format:check && bun run typecheck && turbo run test build && bun run contracts:check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@nouri-pilot/contracts": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/bun": "1.4.4",
+    "supabase": "3.4.0",
+    "turbo": "2.11.13",
+    "typescript": "6.0.3"
+  }
+}

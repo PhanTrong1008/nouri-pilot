@@ -1,0 +1,30 @@
+{
+  "name": "@nouri-pilot/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "build": "bun build src/server.ts --target bun --outdir dist --sourcemap=linked",
+    "start": "bun dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "contracts:generate": "openapi-typescript ../../contracts/ai.openapi.json --output src/modules/ai/openapi.gen.ts",
+    "contracts:check": "openapi-typescript ../../contracts/ai.openapi.json --output src/modules/ai/openapi.gen.ts --check"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "1.6.3",
+    "@nouri-pilot/contracts": "workspace:*",
+    "@scalar/hono-api-reference": "0.12.26",
+    "hono": "4.13.23",
+    "openapi-fetch": "0.17.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

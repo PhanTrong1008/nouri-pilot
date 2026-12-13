@@ -1,0 +1,17 @@
+{
+  "name": "@nouri-pilot/ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turborepo task adapter for the Python AI service. Python dependencies are managed by uv (pyproject.toml + uv.lock).",
+  "scripts": {
+    "dev": "uv run python -m nouri_pilot_ai",
+    "lint": "uv run --locked ruff check .",
+    "format": "uv run ruff check --fix . && uv run ruff format .",
+    "format:check": "uv run --locked ruff format --check .",
+    "typecheck": "uv run --locked mypy",
+    "test": "uv run --locked pytest",
+    "build": "uv build --out-dir dist",
+    "contracts:export": "uv run python scripts/export_openapi.py ../../contracts/ai.openapi.json",
+    "contracts:check": "uv run --locked python scripts/export_openapi.py ../../contracts/ai.openapi.json --check"
+  }
+}
